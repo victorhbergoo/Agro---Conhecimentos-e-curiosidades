@@ -1,0 +1,953 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fundamentos da Agronomia - eBook Interativo</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #2E7D32 0%, #4CAF50 50%, #81C784 100%);
+            min-height: 100vh;
+            color: #333;
+        }
+        
+        .ebook-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        .header {
+            text-align: center;
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            padding: 40px;
+            margin-bottom: 30px;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.1);
+            backdrop-filter: blur(10px);
+        }
+        
+        .header h1 {
+            font-size: 3em;
+            color: #2E7D32;
+            margin-bottom: 10px;
+            font-weight: 700;
+        }
+        
+        .header .subtitle {
+            font-size: 1.3em;
+            color: #4CAF50;
+            margin-bottom: 20px;
+        }
+        
+        .header .description {
+            font-size: 1.1em;
+            color: #666;
+            max-width: 600px;
+            margin: 0 auto;
+            line-height: 1.6;
+        }
+        
+        .navigation {
+            background: rgba(255, 255, 255, 0.9);
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 30px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+        }
+        
+        .nav-title {
+            font-size: 1.5em;
+            color: #2E7D32;
+            margin-bottom: 20px;
+            text-align: center;
+            font-weight: 600;
+        }
+        
+        .chapter-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 15px;
+        }
+        
+        .chapter-btn {
+            background: linear-gradient(135deg, #4CAF50, #66BB6A);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            padding: 20px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-align: left;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .chapter-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 25px rgba(76, 175, 80, 0.3);
+        }
+        
+        .chapter-btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+            transition: left 0.5s;
+        }
+        
+        .chapter-btn:hover::before {
+            left: 100%;
+        }
+        
+        .chapter-number {
+            font-size: 2em;
+            font-weight: bold;
+            opacity: 0.3;
+            position: absolute;
+            right: 15px;
+            top: 10px;
+        }
+        
+        .chapter-title {
+            font-size: 1.2em;
+            font-weight: 600;
+            margin-bottom: 5px;
+        }
+        
+        .chapter-desc {
+            font-size: 0.9em;
+            opacity: 0.9;
+        }
+        
+        .content-section {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            padding: 40px;
+            margin-bottom: 30px;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.1);
+            display: none;
+            backdrop-filter: blur(10px);
+        }
+        
+        .content-section.active {
+            display: block;
+            animation: slideIn 0.5s ease-out;
+        }
+        
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        .section-title {
+            font-size: 2.5em;
+            color: #2E7D32;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        
+        .section-icon {
+            font-size: 1em;
+            background: linear-gradient(135deg, #4CAF50, #66BB6A);
+            border-radius: 50%;
+            width: 60px;
+            height: 60px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .topic-card {
+            background: #f8fffe;
+            border: 2px solid #E8F5E8;
+            border-radius: 15px;
+            padding: 25px;
+            margin: 20px 0;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .topic-card:hover {
+            border-color: #4CAF50;
+            transform: translateX(5px);
+            box-shadow: 0 8px 25px rgba(76, 175, 80, 0.15);
+        }
+        
+        .topic-title {
+            font-size: 1.4em;
+            color: #2E7D32;
+            margin-bottom: 15px;
+            font-weight: 600;
+        }
+        
+        .topic-content {
+            color: #555;
+            line-height: 1.7;
+            font-size: 1.1em;
+        }
+        
+        .interactive-element {
+            background: linear-gradient(135deg, #E8F5E8, #C8E6C9);
+            border-radius: 12px;
+            padding: 20px;
+            margin: 20px 0;
+            border-left: 4px solid #4CAF50;
+        }
+        
+        .quiz-question {
+            background: linear-gradient(135deg, #FFF3E0, #FFE0B2);
+            border-radius: 12px;
+            padding: 25px;
+            margin: 20px 0;
+            border-left: 4px solid #FF9800;
+        }
+        
+        .quiz-options {
+            display: grid;
+            gap: 10px;
+            margin-top: 15px;
+        }
+        
+        .quiz-option {
+            background: white;
+            border: 2px solid #FFE0B2;
+            border-radius: 8px;
+            padding: 12px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .quiz-option:hover {
+            border-color: #FF9800;
+            background: #FFF8F0;
+        }
+        
+        .quiz-option.correct {
+            background: #E8F5E8;
+            border-color: #4CAF50;
+        }
+        
+        .quiz-option.incorrect {
+            background: #FFEBEE;
+            border-color: #F44336;
+        }
+        
+        .back-btn {
+            background: linear-gradient(135deg, #757575, #9E9E9E);
+            color: white;
+            border: none;
+            border-radius: 25px;
+            padding: 12px 25px;
+            cursor: pointer;
+            margin-bottom: 20px;
+            transition: all 0.3s ease;
+            font-size: 1em;
+        }
+        
+        .back-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(117, 117, 117, 0.3);
+        }
+        
+        .progress-bar {
+            background: #E0E0E0;
+            height: 6px;
+            border-radius: 3px;
+            margin: 20px 0;
+            overflow: hidden;
+        }
+        
+        .progress-fill {
+            background: linear-gradient(90deg, #4CAF50, #66BB6A);
+            height: 100%;
+            width: 0%;
+            transition: width 0.5s ease;
+        }
+        
+        .floating-info {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            background: linear-gradient(135deg, #4CAF50, #66BB6A);
+            color: white;
+            border: none;
+            border-radius: 50%;
+            width: 60px;
+            height: 60px;
+            font-size: 24px;
+            cursor: pointer;
+            box-shadow: 0 10px 25px rgba(76, 175, 80, 0.3);
+            transition: all 0.3s ease;
+            z-index: 1000;
+        }
+        
+        .floating-info:hover {
+            transform: scale(1.1);
+        }
+        
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 2.2em;
+            }
+            
+            .chapter-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .content-section {
+                padding: 25px 20px;
+            }
+            
+            .section-title {
+                font-size: 2em;
+            }
+        }
+        
+        .glossary-term {
+            background: #E3F2FD;
+            border-radius: 6px;
+            padding: 2px 6px;
+            margin: 0 2px;
+            cursor: pointer;
+            border-bottom: 2px dotted #2196F3;
+            transition: all 0.3s ease;
+        }
+        
+        .glossary-term:hover {
+            background: #BBDEFB;
+        }
+        
+        .tooltip {
+            position: relative;
+            display: inline-block;
+        }
+        
+        .tooltip .tooltiptext {
+            visibility: hidden;
+            width: 200px;
+            background-color: #333;
+            color: #fff;
+            text-align: center;
+            border-radius: 6px;
+            padding: 8px;
+            position: absolute;
+            z-index: 1;
+            bottom: 125%;
+            left: 50%;
+            margin-left: -100px;
+            opacity: 0;
+            transition: opacity 0.3s;
+            font-size: 0.9em;
+        }
+        
+        .tooltip:hover .tooltiptext {
+            visibility: visible;
+            opacity: 1;
+        }
+    </style>
+</head>
+<body>
+    <div class="ebook-container">
+        <div class="header">
+            <h1>🌱 Fundamentos da Agronomia</h1>
+            <div class="subtitle">eBook Interativo Completo</div>
+            <div class="description">
+                Explore os principais conceitos da ciência agronômica de forma visual e interativa. 
+                Da produção vegetal à tecnologia agrícola moderna.
+            </div>
+        </div>
+        
+        <div class="navigation" id="navigation">
+            <div class="nav-title">📚 Índice dos Capítulos</div>
+            <div class="progress-bar">
+                <div class="progress-fill" id="progressFill"></div>
+            </div>
+            <div class="chapter-grid">
+                <button class="chapter-btn" onclick="showSection('solos')">
+                    <div class="chapter-number">01</div>
+                    <div class="chapter-title">🏔️ Ciência do Solo</div>
+                    <div class="chapter-desc">Formação, tipos e manejo</div>
+                </button>
+                <button class="chapter-btn" onclick="showSection('plantas')">
+                    <div class="chapter-number">02</div>
+                    <div class="chapter-title">🌿 Fisiologia Vegetal</div>
+                    <div class="chapter-desc">Crescimento e desenvolvimento</div>
+                </button>
+                <button class="chapter-btn" onclick="showSection('pragas')">
+                    <div class="chapter-number">03</div>
+                    <div class="chapter-title">🐛 Proteção de Cultivos</div>
+                    <div class="chapter-desc">Pragas, doenças e controle</div>
+                </button>
+                <button class="chapter-btn" onclick="showSection('irrigacao')">
+                    <div class="chapter-number">04</div>
+                    <div class="chapter-title">💧 Irrigação e Drenagem</div>
+                    <div class="chapter-desc">Manejo da água na agricultura</div>
+                </button>
+                <button class="chapter-btn" onclick="showSection('nutricao')">
+                    <div class="chapter-number">05</div>
+                    <div class="chapter-title">🧪 Nutrição de Plantas</div>
+                    <div class="chapter-desc">Fertilização e adubação</div>
+                </button>
+                <button class="chapter-btn" onclick="showSection('tecnologia')">
+                    <div class="chapter-number">06</div>
+                    <div class="chapter-title">🚜 Tecnologia Agrícola</div>
+                    <div class="chapter-desc">Mecanização e inovação</div>
+                </button>
+            </div>
+        </div>
+        
+        <!-- CAPÍTULO 1: SOLOS -->
+        <div class="content-section" id="solos">
+            <button class="back-btn" onclick="showNavigation()">← Voltar ao Índice</button>
+            <div class="section-title">
+                <div class="section-icon">🏔️</div>
+                Ciência do Solo
+            </div>
+            
+            <div class="topic-card">
+                <div class="topic-title">Formação e Composição do Solo</div>
+                <div class="topic-content">
+                    O solo é formado através do <span class="tooltip glossary-term">intemperismo<span class="tooltiptext">Processo de decomposição das rochas por fatores físicos, químicos e biológicos</span></span> das rochas ao longo de milhares de anos. É composto por:
+                    <br><br>
+                    • <strong>45%</strong> - Matéria mineral (areia, silte, argila)<br>
+                    • <strong>25%</strong> - Água<br>
+                    • <strong>25%</strong> - Ar<br>
+                    • <strong>5%</strong> - Matéria orgânica
+                </div>
+            </div>
+            
+            <div class="topic-card">
+                <div class="topic-title">Classificação dos Solos</div>
+                <div class="topic-content">
+                    <strong>Por Textura:</strong><br>
+                    • Arenoso: drenagem rápida, baixa retenção de nutrientes<br>
+                    • Argiloso: alta retenção, pode ter problemas de drenagem<br>
+                    • Franco: equilíbrio ideal entre areia, silte e argila<br><br>
+                    
+                    <strong>Por pH:</strong><br>
+                    • Ácido (&lt; 6,0): comum no Brasil, necessita calagem<br>
+                    • Neutro (6,0-7,0): ideal para a maioria das culturas<br>
+                    • Alcalino (&gt; 7,0): pode necessitar acidificação
+                </div>
+            </div>
+            
+            <div class="interactive-element">
+                <strong>💡 Dica Prática:</strong> Um punhado de solo úmido pode revelar muito sobre sua textura:
+                <br>• Se formar uma "cobra" ao rolar: alto teor de argila
+                <br>• Se desmoronar facilmente: alto teor de areia
+                <br>• Se formar pequenas bolas: textura equilibrada (franco)
+            </div>
+            
+            <div class="quiz-question">
+                <strong>🤔 Quiz:</strong> Qual é o pH ideal para a maioria das culturas agrícolas?
+                <div class="quiz-options">
+                    <div class="quiz-option" onclick="answerQuiz(this, false)">pH 4,0 - 5,0</div>
+                    <div class="quiz-option" onclick="answerQuiz(this, true)">pH 6,0 - 7,0</div>
+                    <div class="quiz-option" onclick="answerQuiz(this, false)">pH 8,0 - 9,0</div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- CAPÍTULO 2: PLANTAS -->
+        <div class="content-section" id="plantas">
+            <button class="back-btn" onclick="showNavigation()">← Voltar ao Índice</button>
+            <div class="section-title">
+                <div class="section-icon">🌿</div>
+                Fisiologia Vegetal
+            </div>
+            
+            <div class="topic-card">
+                <div class="topic-title">Fotossíntese e Respiração</div>
+                <div class="topic-content">
+                    <strong>Fotossíntese:</strong> 6CO₂ + 6H₂O + luz → C₆H₁₂O₆ + 6O₂<br><br>
+                    
+                    As plantas convertem CO₂ e água em glicose usando energia solar. Este processo ocorre nos <span class="tooltip glossary-term">cloroplastos<span class="tooltiptext">Organelas celulares que contêm clorofila e realizam a fotossíntese</span></span>, principalmente nas folhas.<br><br>
+                    
+                    <strong>Fatores que afetam:</strong><br>
+                    • Intensidade luminosa<br>
+                    • Concentração de CO₂<br>
+                    • Temperatura<br>
+                    • Disponibilidade de água
+                </div>
+            </div>
+            
+            <div class="topic-card">
+                <div class="topic-title">Crescimento e Desenvolvimento</div>
+                <div class="topic-content">
+                    <strong>Fases do Crescimento:</strong><br><br>
+                    
+                    <strong>1. Germinação:</strong> Ativação do embrião na semente<br>
+                    <strong>2. Crescimento Vegetativo:</strong> Desenvolvimento de folhas e raízes<br>
+                    <strong>3. Floração:</strong> Formação de estruturas reprodutivas<br>
+                    <strong>4. Frutificação:</strong> Desenvolvimento de frutos e sementes<br>
+                    <strong>5. Senescência:</strong> Envelhecimento e morte natural<br><br>
+                    
+                    <strong>Hormônios Vegetais:</strong><br>
+                    • Auxinas: crescimento apical<br>
+                    • Giberelinas: alongamento celular<br>
+                    • Citocininas: divisão celular
+                </div>
+            </div>
+            
+            <div class="interactive-element">
+                <strong>🌱 Experimento Virtual:</strong> A germinação ideal acontece quando há:
+                <br>• Umidade adequada (não encharcamento)
+                <br>• Temperatura entre 20-25°C
+                <br>• Oxigênio disponível
+                <br>• Luz (para algumas espécies)
+            </div>
+            
+            <div class="quiz-question">
+                <strong>🤔 Quiz:</strong> O que as plantas produzem durante a fotossíntese?
+                <div class="quiz-options">
+                    <div class="quiz-option" onclick="answerQuiz(this, false)">Apenas oxigênio</div>
+                    <div class="quiz-option" onclick="answerQuiz(this, true)">Glicose e oxigênio</div>
+                    <div class="quiz-option" onclick="answerQuiz(this, false)">Apenas CO₂</div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- CAPÍTULO 3: PRAGAS -->
+        <div class="content-section" id="pragas">
+            <button class="back-btn" onclick="showNavigation()">← Voltar ao Índice</button>
+            <div class="section-title">
+                <div class="section-icon">🐛</div>
+                Proteção de Cultivos
+            </div>
+            
+            <div class="topic-card">
+                <div class="topic-title">Principais Pragas Agrícolas</div>
+                <div class="topic-content">
+                    <strong>Insetos:</strong><br>
+                    • Lagartas: atacam folhas e frutos<br>
+                    • Pulgões: sugam seiva e transmitem vírus<br>
+                    • Tripes: raspam folhas causando prateamento<br>
+                    • Percevejos: sugam grãos em formação<br><br>
+                    
+                    <strong>Ácaros:</strong><br>
+                    • Ácaro-rajado: pontos amarelados nas folhas<br>
+                    • Ácaro-branco: deformação de folhas jovens<br><br>
+                    
+                    <strong>Nematóides:</strong><br>
+                    • Atacam raízes causando galhas<br>
+                    • Reduzem absorção de água e nutrientes
+                </div>
+            </div>
+            
+            <div class="topic-card">
+                <div class="topic-title">Doenças de Plantas</div>
+                <div class="topic-content">
+                    <strong>Fungos:</strong><br>
+                    • Ferrugem: pústulas amarelas/laranjas<br>
+                    • Oídio: pó branco sobre folhas<br>
+                    • Antracnose: manchas escuras circulares<br><br>
+                    
+                    <strong>Bactérias:</strong><br>
+                    • Murcha bacteriana: amarelecimento súbito<br>
+                    • Cancro: lesões necróticas em caules<br><br>
+                    
+                    <strong>Vírus:</strong><br>
+                    • Mosaico: padrões claros/escuros nas folhas<br>
+                    • Nanismo: crescimento reduzido
+                </div>
+            </div>
+            
+            <div class="interactive-element">
+                <strong>🛡️ Manejo Integrado de Pragas (MIP):</strong>
+                <br>• Controle Cultural: rotação de culturas, variedades resistentes
+                <br>• Controle Biológico: predadores e parasitóides naturais
+                <br>• Controle Químico: uso racional de defensivos
+                <br>• Monitoramento: inspeções regulares da lavoura
+            </div>
+            
+            <div class="quiz-question">
+                <strong>🤔 Quiz:</strong> O que significa MIP na agricultura?
+                <div class="quiz-options">
+                    <div class="quiz-option" onclick="answerQuiz(this, false)">Manejo Intensivo de Plantio</div>
+                    <div class="quiz-option" onclick="answerQuiz(this, true)">Manejo Integrado de Pragas</div>
+                    <div class="quiz-option" onclick="answerQuiz(this, false)">Método Inovador de Produção</div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- CAPÍTULO 4: IRRIGAÇÃO -->
+        <div class="content-section" id="irrigacao">
+            <button class="back-btn" onclick="showNavigation()">← Voltar ao Índice</button>
+            <div class="section-title">
+                <div class="section-icon">💧</div>
+                Irrigação e Drenagem
+            </div>
+            
+            <div class="topic-card">
+                <div class="topic-title">Sistemas de Irrigação</div>
+                <div class="topic-content">
+                    <strong>Irrigação por Aspersão:</strong><br>
+                    • Simula chuva natural<br>
+                    • Boa para culturas anuais<br>
+                    • Pode molhar folhas (risco de doenças)<br><br>
+                    
+                    <strong>Irrigação por Gotejamento:</strong><br>
+                    • Água aplicada diretamente no solo<br>
+                    • Alta eficiência (90-95%)<br>
+                    • Ideal para culturas perenes<br><br>
+                    
+                    <strong>Irrigação por Sulcos:</strong><br>
+                    • Água corre em canais entre fileiras<br>
+                    • Baixo custo de implantação<br>
+                    • Menor eficiência (60-70%)
+                </div>
+            </div>
+            
+            <div class="topic-card">
+                <div class="topic-title">Manejo da Irrigação</div>
+                <div class="topic-content">
+                    <strong>Quando Irrigar?</strong><br>
+                    • <span class="tooltip glossary-term">Tensiômetro<span class="tooltiptext">Equipamento que mede a tensão da água no solo</span></span>: mede umidade do solo<br>
+                    • Observação visual: murcha das plantas<br>
+                    • Estádio fenológico: necessidades por fase<br><br>
+                    
+                    <strong>Quanto Irrigar?</strong><br>
+                    • Evapotranspiração da cultura<br>
+                    • Capacidade de campo do solo<br>
+                    • Precipitação recente<br><br>
+                    
+                    <strong>Drenagem:</strong><br>
+                    • Remove excesso de água<br>
+                    • Previne salinização<br>
+                    • Melhora aeração das raízes
+                </div>
+            </div>
+            
+            <div class="interactive-element">
+                <strong>💡 Cálculo Simples de Irrigação:</strong>
+                <br>Lâmina (mm) = Evapotranspiração - Precipitação + Perdas
+                <br><br>Exemplo: ETc = 5mm/dia, Chuva = 0mm, Perdas = 1mm
+                <br>Irrigar: 6mm/dia = 60m³/hectare/dia
+            </div>
+            
+            <div class="quiz-question">
+                <strong>🤔 Quiz:</strong> Qual sistema de irrigação tem maior eficiência?
+                <div class="quiz-options">
+                    <div class="quiz-option" onclick="answerQuiz(this, false)">Aspersão</div>
+                    <div class="quiz-option" onclick="answerQuiz(this, true)">Gotejamento</div>
+                    <div class="quiz-option" onclick="answerQuiz(this, false)">Sulcos</div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- CAPÍTULO 5: NUTRIÇÃO -->
+        <div class="content-section" id="nutricao">
+            <button class="back-btn" onclick="showNavigation()">← Voltar ao Índice</button>
+            <div class="section-title">
+                <div class="section-icon">🧪</div>
+                Nutrição de Plantas
+            </div>
+            
+            <div class="topic-card">
+                <div class="topic-title">Macronutrientes</div>
+                <div class="topic-content">
+                    <strong>Nitrogênio (N):</strong><br>
+                    • Função: síntese de proteínas e clorofila<br>
+                    • Deficiência: amarelecimento das folhas velhas<br>
+                    • Fontes: uréia, sulfato de amônio<br><br>
+                    
+                    <strong>Fósforo (P):</strong><br>
+                    • Função: energia celular e raízes<br>
+                    • Deficiência: coloração arroxeada<br>
+                    • Fontes: superfosfato, MAP<br><br>
+                    
+                    <strong>Potássio (K):</strong><br>
+                    • Função: transporte e resistência<br>
+                    • Deficiência: queima das bordas das folhas<br>
+                    • Fontes: cloreto, sulfato de potássio
+                </div>
+            </div>
+            
+            <div class="topic-card">
+                <div class="topic-title">Micronutrientes</div>
+                <div class="topic-content">
+                    Necessários em pequenas quantidades, mas essenciais:<br><br>
+                    
+                    • <strong>Ferro (Fe):</strong> clorofila, clorose internerval<br>
+                    • <strong>Manganês (Mn):</strong> fotossíntese, manchas necróticas<br>
+                    • <strong>Zinco (Zn):</strong> hormônios, folhas pequenas<br>
+                    • <strong>Boro (B):</strong> parede celular, deformações<br>
+                    • <strong>Molibdênio (Mo):</strong> fixação de N, clorose<br>
+                    • <strong>Cobre (Cu):</strong> enzimas, seca de ponteiros<br><br>
+                    
+                    <strong>Aplicação:</strong> pulverização foliar ou no solo
+                </div>
+            </div>
+            
+            <div class="interactive-element">
+                <strong>📊 Lei do Mínimo de Liebig:</strong>
+                <br>A produtividade é limitada pelo nutriente em menor disponibilidade.
+                <br><br>Exemplo: Se há muito N e P, mas pouco K, a planta não crescerá adequadamente até que o K seja suprido.
+            </div>
+            
+            <div class="quiz-question">
+                <strong>🤔 Quiz:</strong> Qual macronutriente está relacionado à síntese de clorofila?
+                <div class="quiz-options">
+                    <div class="quiz-option" onclick="answerQuiz(this, true)">Nitrogênio (N)</div>
+                    <div class="quiz-option" onclick="answerQuiz(this, false)">Fósforo (P)</div>
+                    <div class="quiz-option" onclick="answerQuiz(this, false)">Potássio (K)</div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- CAPÍTULO 6: TECNOLOGIA -->
+        <div class="content-section" id="tecnologia">
+            <button class="back-btn" onclick="showNavigation()">← Voltar ao Índice</button>
+            <div class="section-title">
+                <div class="section-icon">🚜</div>
+                Tecnologia Agrícola
+            </div>
+            
+            <div class="topic-card">
+                <div class="topic-title">Agricultura de Precisão</div>
+                <div class="topic-content">
+                    <strong>GPS e Mapeamento:</strong><br>
+                    • Georreferenciamento da propriedade<br>
+                    • Aplicação localizada de insumos<br>
+                    • Redução de custos e impacto ambiental<br><br>
+                    
+                    <strong>Sensores e Monitoramento:</strong><br>
+                    • Umidade do solo em tempo real<br>
+                    • Índices de vegetação (NDVI)<br>
+                    • Previsão de pragas e doenças<br><br>
+                    
+                    <strong>Drones na Agricultura:</strong><br>
+                    • Pulverização localizada<br>
+                    • Monitoramento de culturas<br>
+                    • Mapeamento de falhas no plantio
+                </div>
+            </div>
+            
+            <div class="topic-card">
+                <div class="topic-title">Biotecnologia Agrícola</div>
+                <div class="topic-content">
+                    <strong>Plantas Transgênicas:</strong><br>
+                    • Resistência a herbicidas<br>
+                    • Tolerância a pragas (Bt)<br>
+                    • Melhoria nutricional<br><br>
+                    
+                    <strong>Melhoramento Genético:</strong><br>
+                    • Seleção assistida por marcadores<br>
+                    • Hibridização controlada<br>
+                    • Desenvolvimento de variedades<br><br>
+                    
+                    <strong>Biofertilizantes:</strong><br>
+                    • Fixação biológica de nitrogênio<br>
+                    • Solubilização de fósforo<br>
+                    • Promoção do crescimento
+                </div>
+            </div>
+            
+            <div class="topic-card">
+                <div class="topic-title">Sustentabilidade</div>
+                <div class="topic-content">
+                    <strong>Sistema de Plantio Direto:</strong><br>
+                    • Manutenção da cobertura do solo<br>
+                    • Redução da erosão<br>
+                    • Conservação da umidade<br><br>
+                    
+                    <strong>Rotação de Culturas:</strong><br>
+                    • Quebra do ciclo de pragas<br>
+                    • Melhoria da fertilidade<br>
+                    • Diversificação de renda<br><br>
+                    
+                    <strong>Certificações:</strong><br>
+                    • Orgânico: sem agroquímicos sintéticos<br>
+                    • Rainforest Alliance: práticas sustentáveis<br>
+                    • GlobalGAP: boas práticas agrícolas
+                </div>
+            </div>
+            
+            <div class="interactive-element">
+                <strong>🌍 Agricultura 4.0:</strong>
+                <br>• Internet das Coisas (IoT) no campo
+                <br>• Inteligência Artificial para decisões
+                <br>• Robôs para colheita automatizada
+                <br>• Blockchain para rastreabilidade
+            </div>
+            
+            <div class="quiz-question">
+                <strong>🤔 Quiz:</strong> O que significa NDVI na agricultura de precisão?
+                <div class="quiz-options">
+                    <div class="quiz-option" onclick="answerQuiz(this, false)">Nível de Nutrientes do Vale Irrigado</div>
+                    <div class="quiz-option" onclick="answerQuiz(this, true)">Índice de Vegetação por Diferença Normalizada</div>
+                    <div class="quiz-option" onclick="answerQuiz(this, false)">Norma de Desenvolvimento Vegetal Integrado</div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- SEÇÃO FINAL -->
+        <div class="content-section" id="conclusao">
+            <button class="back-btn" onclick="showNavigation()">← Voltar ao Índice</button>
+            <div class="section-title">
+                <div class="section-icon">🎯</div>
+                Conclusão
+            </div>
+            
+            <div class="topic-card">
+                <div class="topic-title">🌟 Parabéns!</div>
+                <div class="topic-content">
+                    Você completou uma jornada pelos fundamentos da Agronomia! Este conhecimento abrange desde as bases científicas do solo até as mais modernas tecnologias do campo.<br><br>
+                    
+                    <strong>Principais aprendizados:</strong><br>
+                    ✅ Compreensão dos solos e sua importância<br>
+                    ✅ Fisiologia e necessidades das plantas<br>
+                    ✅ Manejo integrado de pragas e doenças<br>
+                    ✅ Sistemas eficientes de irrigação<br>
+                    ✅ Nutrição balanceada das culturas<br>
+                    ✅ Tecnologias modernas e sustentabilidade<br><br>
+                    
+                    A Agronomia é uma ciência em constante evolução, sempre buscando equilibrar produtividade, sustentabilidade e inovação.
+                </div>
+            </div>
+            
+            <div class="interactive-element">
+                <strong>📚 Continue Aprendendo:</strong>
+                <br>• Faça cursos de especialização
+                <br>• Acompanhe revistas técnicas
+                <br>• Participe de eventos do setor
+                <br>• Visite propriedades modelo
+                <br>• Mantenha-se atualizado com as tecnologias
+            </div>
+        </div>
+    </div>
+    
+    <button class="floating-info" onclick="showStats()" title="Estatísticas do eBook">📊</button>
+    
+    <script>
+        let currentProgress = 0;
+        let chaptersCompleted = [];
+        
+        function showSection(sectionId) {
+            // Esconder navegação e todas as seções
+            document.getElementById('navigation').style.display = 'none';
+            const sections = document.querySelectorAll('.content-section');
+            sections.forEach(section => {
+                section.classList.remove('active');
+            });
+            
+            // Mostrar seção selecionada
+            document.getElementById(sectionId).classList.add('active');
+            
+            // Atualizar progresso
+            if (!chaptersCompleted.includes(sectionId)) {
+                chaptersCompleted.push(sectionId);
+                updateProgress();
+            }
+            
+            // Scroll to top
+            window.scrollTo({top: 0, behavior: 'smooth'});
+        }
+        
+        function showNavigation() {
+            // Esconder todas as seções
+            const sections = document.querySelectorAll('.content-section');
+            sections.forEach(section => {
+                section.classList.remove('active');
+            });
+            
+            // Mostrar navegação
+            document.getElementById('navigation').style.display = 'block';
+            window.scrollTo({top: 0, behavior: 'smooth'});
+        }
+        
+        function updateProgress() {
+            const totalChapters = 6;
+            const progress = (chaptersCompleted.length / totalChapters) * 100;
+            document.getElementById('progressFill').style.width = progress + '%';
+            
+            if (progress === 100) {
+                showSection('conclusao');
+            }
+        }
+        
+        function answerQuiz(element, isCorrect) {
+            const options = element.parentNode.querySelectorAll('.quiz-option');
+            options.forEach(option => {
+                option.style.pointerEvents = 'none';
+                if (option === element) {
+                    option.classList.add(isCorrect ? 'correct' : 'incorrect');
+                } else if (option.onclick.toString().includes('true')) {
+                    option.classList.add('correct');
+                }
+            });
+            
+            // Feedback visual
+            if (isCorrect) {
+                element.innerHTML += ' ✅';
+            } else {
+                element.innerHTML += ' ❌';
+            }
+        }
+        
+        function showStats() {
+            const totalChapters = 6;
+            const completed = chaptersCompleted.length;
+            const percentage = Math.round((completed / totalChapters) * 100);
+            
+            alert(`📊 Suas Estatísticas:\n\n✅ Capítulos completados: ${completed}/${totalChapters}\n📈 Progresso: ${percentage}%\n\n${completed === totalChapters ? '🎉 Parabéns! Você completou todo o eBook!' : '📚 Continue lendo para completar sua jornada!'}`);
+        }
+        
+        // Efeitos visuais
+        document.addEventListener('DOMContentLoaded', function() {
+            // Animação suave para botões
+            const buttons = document.querySelectorAll('button');
+            buttons.forEach(btn => {
+                btn.addEventListener('mouseenter', function() {
+                    this.style.transform = 'translateY(-2px)';
+                });
+                btn.addEventListener('mouseleave', function() {
+                    this.style.transform = 'translateY(0)';
+                });
+            });
+            
+            // Efeito de digitação no título
+            const title = document.querySelector('.header h1');
+            const text = title.textContent;
+            title.textContent = '';
+            let i = 0;
+            const typeEffect = setInterval(() => {
+                if (i < text.length) {
+                    title.textContent += text.charAt(i);
+                    i++;
+                } else {
+                    clearInterval(typeEffect);
+                }
+            }, 100);
+        });
+        
+        // Adicionar efeito parallax suave
+        window.addEventListener('scroll', function() {
+            const scrolled = window.pageYOffset;
+            const parallax = document.querySelector('.header');
+            const speed = scrolled * 0.3;
+            parallax.style.transform = `translateY(${speed}px)`;
+        });
+    </script>
+</body>
+</html>
